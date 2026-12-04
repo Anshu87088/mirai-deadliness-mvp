@@ -1,8 +1,11 @@
-// Shows the pending deadlines and lets you mark them as completed on this device.
+// Shows the pending deadlines with badges, and lets you mark them as completed on this device.
 import { watchDeadlines } from "./storage.js";
-import { pendingSorted } from "./logic.js";
+import { badgeFor, pendingSorted } from "./logic.js";
 
 const COMPLETED_KEY = "mirai.completed";
+const BADGE_TEXT = { overdue: "Overdue", today: "Due today", soon: "Due soon" };
+const REFRESH_EVERY_MS = 60 * 1000;
+
 const list = document.getElementById("pending-list");
 const emptyMessage = document.getElementById("empty-message");
 
@@ -29,16 +32,25 @@ function formatDue(ms) {
   return new Date(ms).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
 }
 
-function buildCard(item) {
+function buildCard(item, nowMs) {
+  const badge = badgeFor(item.dueMs, nowMs);
   const card = document.createElement("li");
-  card.className = "item";
+  card.className = badge ? `item item-${badge}` : "item";
 
   const top = document.createElement("div");
   top.className = "item-top";
+
   const subject = document.createElement("span");
   subject.className = "subject";
   subject.textContent = item.subject;
   top.append(subject);
+
+  if (badge) {
+    const tag = document.createElement("span");
+    tag.className = `badge badge-${badge}`;
+    tag.textContent = BADGE_TEXT[badge];
+    top.append(tag);
+  }
 
   const title = document.createElement("h3");
   title.textContent = item.title;
@@ -71,8 +83,9 @@ function buildCard(item) {
 }
 
 function render() {
+  const nowMs = Date.now();
   const items = pendingSorted(deadlines, readCompleted());
-  list.replaceChildren(...items.map((item) => buildCard(item)));
+  list.replaceChildren(...items.map((item) => buildCard(item, nowMs)));
   emptyMessage.hidden = items.length > 0;
 }
 
@@ -87,3 +100,6 @@ watchDeadlines(
     emptyMessage.hidden = false;
   }
 );
+
+// Redraw every minute, so "Due soon" and "Overdue" stay correct while the page is open.
+setInterval(render, REFRESH_EVERY_MS);
