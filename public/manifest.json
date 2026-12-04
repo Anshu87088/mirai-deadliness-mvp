@@ -1,0 +1,9 @@
+{
+  "name": "Mirai Deadlines",
+  "short_name": "Deadlines",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f5f7",
+  "theme_color": "#1f2937"
+}

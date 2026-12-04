@@ -1,0 +1,10 @@
+{
+  "name": "mirai-deadlines-mvp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mirai Deadlines: a class deadline board with reminders",
+  "scripts": {
+    "test": "node --test"
+  }
+}

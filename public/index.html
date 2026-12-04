@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f2937">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Deadlines">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <title>Mirai Deadlines</title>
+</head>
+<body>
+  <header>
+    <h1>Mirai Deadlines</h1>
+    <p class="subtle">Post a class deadline, see what is still pending, and get reminded.</p>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="alerts-title">
+      <h2 id="alerts-title">Alerts</h2>
+      <p id="alerts-status" class="subtle">Checking alerts...</p>
+      <button id="alerts-button" type="button" class="secondary" hidden>Turn on alerts</button>
+      <button id="alerts-test" type="button" class="secondary" hidden>Send a test alert</button>
+    </section>
+
+    <section class="card" aria-labelledby="form-title">
+      <h2 id="form-title">Post a deadline</h2>
+      <form id="deadline-form" novalidate>
+        <label>Subject
+          <input id="subject" name="subject" maxlength="60" autocomplete="off">
+        </label>
+        <label>Title
+          <input id="title" name="title" maxlength="120" autocomplete="off">
+        </label>
+        <div class="row">
+          <label>Due date
+            <input id="date" name="date" type="date">
+          </label>
+          <label>Due time
+            <input id="time" name="time" type="time">
+          </label>
+        </div>
+        <label>Note (optional, 200 characters max)
+          <textarea id="note" name="note" maxlength="200" rows="2"></textarea>
+        </label>
+        <label>Class passcode
+          <input id="passcode" name="passcode" type="password" autocomplete="off">
+        </label>
+        <button id="submit-button" type="submit">Post deadline</button>
+        <p id="form-message" class="message" role="status"></p>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="list-title">
+      <h2 id="list-title">Pending</h2>
+      <ul id="pending-list" class="list"></ul>
+      <p id="empty-message" class="subtle" hidden>No pending deadlines. Add one above.</p>
+    </section>
+  </main>
+
+  <script type="module" src="form.js"></script>
+  <script type="module" src="list.js"></script>
+  <script type="module" src="alerts.js"></script>
+  <script type="module" src="reminders.js"></script>
+</body>
+</html>
