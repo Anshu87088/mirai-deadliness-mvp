@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /deadlines/{deadlineId} {
+      // Anyone can read the class list.
+      allow read: if true;
+
+      // Anyone can add a deadline, but only with these four fields and valid sizes.
+      allow create: if request.resource.data.keys().hasOnly(['subject', 'title', 'dueAt', 'note'])
+        && request.resource.data.subject is string
+        && request.resource.data.subject.size() >= 1
+        && request.resource.data.subject.size() <= 60
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 1
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.dueAt is timestamp
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 200;
+
+      // Nobody can edit or delete from the app.
+      allow update, delete: if false;
+    }
+  }
+}
