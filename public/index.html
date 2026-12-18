@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-auth="out">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Post class deadlines, see what is still pending, and get reminded before each one is due.">
+  <meta name="theme-color" content="#f3f5f2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Deadlines">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Applies the saved theme before the first paint, so dark mode does not flash.
+    (function () {
+      var mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      try {
+        var saved = localStorage.getItem("mirai.theme");
+        if (saved === "light" || saved === "dark") {
+          mode = saved;
+        }
+      } catch (error) {
+        // Storage is blocked, so the system setting is used.
+      }
+      document.documentElement.setAttribute("data-theme", mode);
+      var session = null;
+      try {
+        session = localStorage.getItem("mirai.session");
+      } catch (error) {
+        // Storage is blocked, so the sign-in screen is shown.
+      }
+      document.documentElement.setAttribute("data-auth", session ? "in" : "out");
+    })();
+  </script>
+  <title>Mirai Deadlines</title>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 6.5V12l3.5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Mirai Deadlines</span>
+      </a>
+      <span class="chip" id="status-chip" data-state="loading"><span class="dot" aria-hidden="true"></span><span id="status-text">Connecting</span></span>
+      <nav class="nav" aria-label="Page sections">
+        <a href="#pending">Pending</a>
+        <a href="#post">Post a deadline</a>
+        <a href="#alerts">Alerts</a>
+      </nav>
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <span>Dark mode</span>
+      </button>
+      <span class="user" id="user-label" hidden></span>
+      <button id="signout" type="button" class="secondary" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <section id="auth" class="auth" aria-label="Sign in">
+    <div class="auth-card">
+      <h2 id="auth-title">Sign in</h2>
+      <p class="lede">Sign in to see the class deadlines and post new ones.</p>
+      <form id="auth-form" novalidate>
+        <label id="auth-name-label" hidden>Your name
+          <input id="auth-name-input" maxlength="40" autocomplete="name">
+        </label>
+        <label>Email
+          <input id="auth-email" type="email" autocomplete="email">
+        </label>
+        <label>Password
+          <input id="auth-password" type="password" autocomplete="current-password">
+        </label>
+        <button id="auth-submit" type="submit">Sign in</button>
+        <p id="auth-message" class="message" role="status"></p>
+      </form>
+      <div class="auth-alt">
+        <button id="auth-mode" type="button" class="link-button">Create an account</button>
+        <button id="auth-demo" type="button" class="secondary">Try the demo account</button>
+      </div>
+      <p class="subtle">Demo login: demo@mirai.local / demo-pass-2026. Accounts are saved in this browser only.</p>
+    </div>
+  </section>
+
+  <main id="main">
+    <section class="hero app-only" id="top" aria-labelledby="hero-title">
+      <div class="wrap">
+        <div>
+          <h1 id="hero-title">Know what is due next.</h1>
+          <p class="lede">Post a class deadline, see what is still pending, and get reminded before it is due.</p>
+          <div class="actions-row">
+            <a class="btn" href="#post">Post a deadline</a>
+            <a class="btn-secondary" href="#pending">See pending</a>
+          </div>
+        </div>
+
+        <section class="next" id="next-panel" data-state="none" aria-labelledby="next-title">
+          <h2 id="next-title">Next up</h2>
+          <p class="next-count" id="next-count">Loading</p>
+          <p class="next-state" id="next-state" hidden></p>
+          <p class="next-what" id="next-what"></p>
+          <p class="next-when"><time id="next-when"></time></p>
+        </section>
+      </div>
+    </section>
+
+    <section class="band app-only" id="alerts" aria-labelledby="alerts-title">
+      <div class="wrap">
+        <h2 id="alerts-title">Alerts</h2>
+        <p id="alerts-status" role="status">Checking alerts...</p>
+        <button id="alerts-button" type="button" class="secondary" hidden>Turn on alerts</button>
+        <button id="alerts-test" type="button" class="secondary" hidden>Send a test alert</button>
+      </div>
+    </section>
+
+    <div class="main app-only">
+      <div class="wrap">
+        <section id="pending" aria-labelledby="list-title">
+          <div class="section-head">
+            <h2 id="list-title">Pending</h2>
+          </div>
+          <ul id="pending-list" class="list"></ul>
+          <p id="empty-message" class="empty" hidden>No pending deadlines. Post one to get started.</p>
+        </section>
+
+        <section id="post" aria-labelledby="form-title">
+          <div class="section-head">
+            <h2 id="form-title">Post a deadline</h2>
+          </div>
+          <form id="deadline-form" novalidate>
+            <label>Subject
+              <input id="subject" name="subject" maxlength="60" autocomplete="off">
+            </label>
+            <label>Title
+              <input id="title" name="title" maxlength="120" autocomplete="off">
+            </label>
+            <div class="row">
+              <label>Due date
+                <input id="date" name="date" type="date">
+              </label>
+              <label>Due time
+                <input id="time" name="time" type="time">
+              </label>
+            </div>
+            <label>Note (optional, 200 characters max)
+              <textarea id="note" name="note" maxlength="200" rows="2"></textarea>
+            </label>
+            <label>Class passcode
+              <input id="passcode" name="passcode" type="password" autocomplete="off">
+            </label>
+            <button id="submit-button" type="submit">Post deadline</button>
+            <p id="form-message" class="message" role="status"></p>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot app-only">
+    <div class="wrap">
+      <p>Reminders are sent while this page is open. Completed items are hidden on this device only.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="auth.js"></script>
+  <script type="module" src="ui.js"></script>
+  <script type="module" src="form.js"></script>
+  <script type="module" src="list.js"></script>
+  <script type="module" src="alerts.js"></script>
+  <script type="module" src="reminders.js"></script>
+</body>
+</html>
