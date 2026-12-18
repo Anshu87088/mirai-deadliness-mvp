@@ -56,15 +56,11 @@ export function inReminderWindow(dueMs, nowMs, hoursBefore) {
 }
 
 // Checks the form values. Returns { value } when valid, or { error } with a message for the user.
-export function validateDeadline(form, expectedPasscode) {
-  const passcode = (form.passcode || "").trim();
+export function validateDeadline(form) {
   const subject = (form.subject || "").trim();
   const title = (form.title || "").trim();
   const note = (form.note || "").trim();
 
-  if (passcode !== expectedPasscode) {
-    return { error: "Wrong class passcode." };
-  }
   if (subject.length < 1 || subject.length > LIMITS.subject) {
     return { error: `Subject must be 1 to ${LIMITS.subject} characters.` };
   }
@@ -82,4 +78,56 @@ export function validateDeadline(form, expectedPasscode) {
     return { error: `Note must be ${LIMITS.note} characters or fewer.` };
   }
   return { value: { subject, title, dueMs, note } };
+}
+
+// Sample deadlines for demo mode, placed around nowMs so every badge shows up:
+// one overdue, one due today, one due soon, and two later in the week.
+export function demoDeadlines(nowMs) {
+  const now = new Date(nowMs);
+  const at = (dayOffset, hour, minute) =>
+    new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset, hour, minute).getTime();
+
+  // Due today: 11:30 PM tonight, or 45 minutes from now if that time has already passed.
+  let todayMs = at(0, 23, 30);
+  if (todayMs <= nowMs) {
+    todayMs = nowMs + 45 * 60 * 1000;
+  }
+
+  return [
+    {
+      id: "demo-1",
+      subject: "Engineering Chemistry",
+      title: "Corrosion assignment video",
+      note: "Upload the MP4 on the class portal.",
+      dueMs: nowMs - 5 * HOUR_MS
+    },
+    {
+      id: "demo-2",
+      subject: "DSA using C++",
+      title: "Lab file: Experiments 7 to 12",
+      note: "Print and get it signed.",
+      dueMs: todayMs
+    },
+    {
+      id: "demo-3",
+      subject: "Product Development",
+      title: "MVP demo video (2 minutes)",
+      note: "",
+      dueMs: nowMs + 20 * HOUR_MS
+    },
+    {
+      id: "demo-4",
+      subject: "Web Development Lab",
+      title: "Practical 4: registration form",
+      note: "",
+      dueMs: at(3, 17, 0)
+    },
+    {
+      id: "demo-5",
+      subject: "Mathematics-I",
+      title: "Class test: differentiation",
+      note: "Units 1 and 2.",
+      dueMs: at(5, 10, 0)
+    }
+  ].sort((a, b) => a.dueMs - b.dueMs);
 }

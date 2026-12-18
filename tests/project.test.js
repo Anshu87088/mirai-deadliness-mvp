@@ -23,7 +23,8 @@ const REQUIRED_FILES = [
   "public/list.js",
   "public/alerts.js",
   "public/reminders.js",
-  "public/sw.js"
+  "public/sw.js",
+  "public/demo.js"
 ];
 
 test("all required files exist", () => {
@@ -52,10 +53,10 @@ test("firebase.json deploys public/ and the security rules", () => {
   assert.equal(config.firestore.rules, "firestore.rules");
 });
 
-test("security rules allow only the four fields and block edits and deletes", () => {
+test("security rules limit each person to their own deadlines and block edits and deletes", () => {
   const rules = read("firestore.rules");
-  assert.match(rules, /hasOnly\(\['subject', 'title', 'dueAt', 'note'\]\)/);
-  assert.match(rules, /allow read: if true;/);
+  assert.match(rules, /hasOnly\(\['subject', 'title', 'dueAt', 'note', 'ownerId'\]\)/);
+  assert.match(rules, /allow read: if request\.auth != null && resource\.data\.ownerId == request\.auth\.uid;/);
   assert.match(rules, /allow update, delete: if false;/);
 });
 

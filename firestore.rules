@@ -2,11 +2,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /deadlines/{deadlineId} {
-      // Anyone can read the class list.
-      allow read: if true;
+      // A signed-in user can read only the deadlines they posted.
+      allow read: if request.auth != null && resource.data.ownerId == request.auth.uid;
 
-      // Anyone can add a deadline, but only with these four fields and valid sizes.
-      allow create: if request.resource.data.keys().hasOnly(['subject', 'title', 'dueAt', 'note'])
+      // A signed-in user can add a deadline for themselves, with only these fields and valid sizes.
+      allow create: if request.auth != null
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['subject', 'title', 'dueAt', 'note', 'ownerId'])
         && request.resource.data.subject is string
         && request.resource.data.subject.size() >= 1
         && request.resource.data.subject.size() <= 60

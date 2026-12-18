@@ -14,14 +14,12 @@ import {
 const at = (year, month, day, hour = 0, minute = 0) =>
   new Date(year, month - 1, day, hour, minute).getTime();
 
-const PASSCODE = "test-pass";
 const goodForm = {
   subject: " Maths ",
   title: "Assignment 3",
   date: "2026-12-05",
   time: "23:59",
   note: "",
-  passcode: PASSCODE
 };
 
 test("badge is overdue when the due time has passed", () => {
@@ -72,7 +70,7 @@ test("reminder window runs from 3 hours before the due time until the due time",
 });
 
 test("validateDeadline accepts a good form and trims the text", () => {
-  const result = validateDeadline(goodForm, PASSCODE);
+  const result = validateDeadline(goodForm);
   assert.equal(result.error, undefined);
   assert.equal(result.value.subject, "Maths");
   assert.equal(result.value.title, "Assignment 3");
@@ -80,25 +78,37 @@ test("validateDeadline accepts a good form and trims the text", () => {
   assert.equal(result.value.dueMs, at(2026, 12, 5, 23, 59));
 });
 
-test("validateDeadline rejects a wrong passcode", () => {
-  assert.match(validateDeadline({ ...goodForm, passcode: "nope" }, PASSCODE).error, /passcode/i);
-});
-
 test("validateDeadline rejects an empty subject or title", () => {
-  assert.ok(validateDeadline({ ...goodForm, subject: "   " }, PASSCODE).error);
-  assert.ok(validateDeadline({ ...goodForm, title: "" }, PASSCODE).error);
+  assert.ok(validateDeadline({ ...goodForm, subject: "   " }).error);
+  assert.ok(validateDeadline({ ...goodForm, title: "" }).error);
 });
 
 test("validateDeadline enforces length limits: subject 60, title 120, note 200", () => {
-  assert.equal(validateDeadline({ ...goodForm, subject: "s".repeat(60) }, PASSCODE).error, undefined);
-  assert.ok(validateDeadline({ ...goodForm, subject: "s".repeat(61) }, PASSCODE).error);
-  assert.equal(validateDeadline({ ...goodForm, title: "t".repeat(120) }, PASSCODE).error, undefined);
-  assert.ok(validateDeadline({ ...goodForm, title: "t".repeat(121) }, PASSCODE).error);
-  assert.equal(validateDeadline({ ...goodForm, note: "n".repeat(200) }, PASSCODE).error, undefined);
-  assert.ok(validateDeadline({ ...goodForm, note: "n".repeat(201) }, PASSCODE).error);
+  assert.equal(validateDeadline({ ...goodForm, subject: "s".repeat(60) }).error, undefined);
+  assert.ok(validateDeadline({ ...goodForm, subject: "s".repeat(61) }).error);
+  assert.equal(validateDeadline({ ...goodForm, title: "t".repeat(120) }).error, undefined);
+  assert.ok(validateDeadline({ ...goodForm, title: "t".repeat(121) }).error);
+  assert.equal(validateDeadline({ ...goodForm, note: "n".repeat(200) }).error, undefined);
+  assert.ok(validateDeadline({ ...goodForm, note: "n".repeat(201) }).error);
 });
 
 test("validateDeadline rejects a missing date or time", () => {
-  assert.ok(validateDeadline({ ...goodForm, date: "" }, PASSCODE).error);
-  assert.ok(validateDeadline({ ...goodForm, time: "" }, PASSCODE).error);
+  assert.ok(validateDeadline({ ...goodForm, date: "" }).error);
+  assert.ok(validateDeadline({ ...goodForm, time: "" }).error);
+});
+
+test("demoDeadlines covers every badge, all in the future except one overdue", async () => {
+  const { demoDeadlines } = await import("../public/logic.js");
+  for (const now of [at(2026, 12, 18, 9, 0), at(2026, 12, 18, 23, 50), at(2026, 12, 31, 0, 5)]) {
+    const items = demoDeadlines(now);
+    assert.equal(items.length, 5);
+    const badges = items.map((item) => badgeFor(item.dueMs, now));
+    assert.equal(badges.filter((b) => b === "overdue").length, 1);
+    assert.ok(badges.includes("today") || badges.includes("soon"));
+    assert.ok(badges.includes(null));
+    for (const item of items) {
+      assert.equal(validateDeadline({ subject: item.subject, title: item.title, date: "2026-12-20", time: "10:00", note: item.note }).error, undefined);
+    }
+    assert.deepEqual(items.map((i) => i.dueMs), [...items.map((i) => i.dueMs)].sort((a, b) => a - b));
+  }
 });
