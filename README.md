@@ -1,52 +1,35 @@
 # Mirai Deadlines
 
-A small web app where students post class deadlines, see what is still pending, and get reminders.
+A small web app for first-year students to post class deadlines, see what is still pending, and get reminded before each one is due. Built for the Product Development course at Mirai School of Technology.
 
-Live app: https://mirai-mvp-bc27c.web.app
+**Live:** https://mirai-mvp-bc27c.web.app
 
-Repository: https://github.com/Anshu87088/mirai-deadliness-mvp
+## Features
 
-## What it does
+- Sign in with email and password (Firebase Authentication). Each person sees only the deadlines they posted.
+- Post a deadline: subject, title, due date and time, optional note (up to 200 characters).
+- Pending list sorted by due time, with **Overdue**, **Due today** and **Due soon** (within 24 hours) badges.
+- "Mark as completed" moves a deadline to the Completed list on that device.
+- Alerts: a daily summary at 8:00 AM and a reminder 3 hours before each deadline, while the page is open.
+- Demo mode with sample deadlines, no account needed.
+- Dark mode.
 
-1. **Post a deadline.** Subject, title, due date and time, and an optional note of up to 200 characters. Posting needs the class passcode.
-2. **Pending list.** Deadlines are sorted by due time. Tap **Mark as completed** when you are done. The item leaves the list on that device.
-3. **Badges.** Overdue, Due today, and Due soon (due within the next 24 hours).
-4. **Daily summary alert** at 8:00 AM, while the page is open.
-5. **Reminder alert** 3 hours before each open deadline, while the page is open.
+## Tech
 
-## Limits
+Plain HTML, CSS and JavaScript (ES modules), Firebase Authentication, Cloud Firestore and Firebase Hosting. No build step.
 
-- The class passcode is a speed bump, not security. It is written in `public/config.js`, which is public on GitHub. The database rules do not check sign-in, so anyone with the app can add deadlines. The rules stop anyone from editing or deleting them.
-- Alerts only work while the page is open. Alerts while the app is closed need a server, which this free-plan build does not have.
-- On iPhone, alerts work only from the Home Screen app (iOS 16.4 or later).
-- Completed items are saved per device. They are not shared.
+## Run the tests
 
-## Run it on your computer
-
-From the project folder, run:
-
-`python3 -m http.server 8080 --directory public`
-
-Then open http://localhost:8080 in your browser.
-
-## Tests
-
-`npm test`
+```bash
+npm test
+```
 
 ## Deploy
 
-`firebase deploy --only firestore:rules,hosting`
+```bash
+npm install -g firebase-tools
+firebase login
+firebase deploy
+```
 
-## Files
-
-- `public/index.html` and `public/styles.css`: the page
-- `public/form.js`: posting a deadline
-- `public/list.js`: the pending list, badges, and completion
-- `public/alerts.js`: turning alerts on, and the test alert
-- `public/reminders.js`: the 8 AM summary and the 3-hour reminders
-- `public/logic.js`: the rules for badges, validation, and reminder timing
-- `public/storage.js`: reading and writing Firestore
-- `public/config.js`: Firebase config, the passcode, and the fixed times
-- `public/sw.js`: the service worker that shows alerts
-- `firestore.rules`: the database rules
-- `tests/`: automated tests
+The Firebase web config in `public/config.js` is not a secret. Access is controlled by `firestore.rules`.
